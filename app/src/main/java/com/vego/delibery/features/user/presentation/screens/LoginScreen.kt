@@ -4,9 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -19,14 +17,21 @@ import com.vego.delibery.features.user.presentation.viewmodels.LoginViewModel
 @Composable
 fun LoginScreen(
     viewModel: LoginViewModel = hiltViewModel(),
-    onClickLogin: () -> Unit,
+    onNavigateToCustomer: () -> Unit,
+    onNavigateToDelivery: () -> Unit,
     onNavigateToRegister: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    // Efecto para navegar cuando el login es exitoso
-    if (uiState.isLoggedIn) {
-        onClickLogin()
+    // Efecto para navegar después del login según el rol
+    LaunchedEffect(key1 = uiState.user) {
+        uiState.user?.let {
+            when (it.role) {
+                "customer" -> onNavigateToCustomer()
+                "delivery" -> onNavigateToDelivery()
+                else -> { /* No hacer nada o mostrar un error si el rol es desconocido */ }
+            }
+        }
     }
 
     Column(
@@ -36,7 +41,6 @@ fun LoginScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        // Cambiar de name a email
         Input(
             value = uiState.email,
             onValueChange = { viewModel.onEmailChange(it) },

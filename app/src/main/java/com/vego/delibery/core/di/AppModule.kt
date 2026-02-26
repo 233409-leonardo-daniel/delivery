@@ -1,10 +1,12 @@
 package com.vego.delibery.core.di
 
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
+import com.vego.delibery.BuildConfig
 import com.vego.delibery.core.network.DeliveryApi
 import com.vego.delibery.features.user.data.repositories.UserRepositoryImp
 import com.vego.delibery.features.user.domain.repositories.UserRepository
 import com.vego.delibery.features.user.domain.usecases.UserLoginUseCase
+import com.vego.delibery.features.user.domain.usecases.UserRegisterUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -26,12 +28,13 @@ object AppModule {
         }
 
         return Retrofit.Builder()
-            .baseUrl("https://tu-api-base-url.com/") // ¡CAMBIA ESTO POR TU URL REAL!
+            .baseUrl(BuildConfig.BASE_URL)
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .build()
             .create(DeliveryApi::class.java)
     }
 
+    // User Providers
     @Provides
     @Singleton
     fun provideUserRepository(api: DeliveryApi): UserRepository {
@@ -42,5 +45,11 @@ object AppModule {
     @Singleton
     fun provideUserLoginUseCase(repository: UserRepository): UserLoginUseCase {
         return UserLoginUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideUserRegisterUseCase(repository: UserRepository): UserRegisterUseCase {
+        return UserRegisterUseCase(repository)
     }
 }

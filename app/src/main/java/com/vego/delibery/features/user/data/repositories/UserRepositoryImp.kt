@@ -3,10 +3,12 @@ package com.vego.delibery.features.user.data.repositories
 import com.vego.delibery.core.network.DeliveryApi
 import com.vego.delibery.features.user.data.datasources.remote.mapper.toDomain
 import com.vego.delibery.features.user.data.datasources.remote.model.UserCreateDto
+import com.vego.delibery.features.user.data.datasources.remote.model.UserLoginRequestDto
 import com.vego.delibery.features.user.domain.entities.User
 import com.vego.delibery.features.user.domain.repositories.UserRepository
+import javax.inject.Inject
 
-class UserRepositoryImp(
+class UserRepositoryImp @Inject constructor(
     private val deliveryApi: DeliveryApi
 ) : UserRepository {
 
@@ -31,7 +33,8 @@ class UserRepositoryImp(
     }
 
     override suspend fun login(email: String, password: String): User {
-        val loginResponse = deliveryApi.login(email, password)
+        val loginRequest = UserLoginRequestDto(email = email, password = password)
+        val loginResponse = deliveryApi.login(loginRequest)
         return loginResponse.user?.toDomain()
             ?: throw Exception("Usuario no encontrado en la respuesta")
     }
